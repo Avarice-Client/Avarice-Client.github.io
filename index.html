@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Avarice Client</title>
+  <meta
+    name="description"
+    content="Avarice Client. . Extended failsafes. Built for focused SkyBlock sessions."
+  >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Space+Grotesk:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  >
+  <style>
+    :root {
+      --bg: #050402;
+      --panel: rgba(14, 11, 6, 0.82);
+      --panel-strong: rgba(19, 15, 8, 0.92);
+      --line: rgba(255, 184, 0, 0.16);
+      --line-strong: rgba(255, 184, 0, 0.34);
+      --text: #f6f0e6;
+      --muted: #b6aa92;
+      --gold: #ffb800;
+      --gold-soft: #ffd47c;
+      --radius: 28px;
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+      --width: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top center, rgba(255, 184, 0, 0.2), transparent 26%),
+        radial-gradient(circle at 18% 14%, rgba(255, 184, 0, 0.08), transparent 22%),
+        linear-gradient(180deg, #040402 0%, #080603 40%, #050402 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 184, 0, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 184, 0, 0.04) 1px, transparent 1px);
+      background-size: 68px 68px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.3), black 24%, transparent 100%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+    }
+
+    .shell {
+      width: min(calc(100% - 2rem), var(--width));
+      margin: 0 auto;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.2rem 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 184, 0, 0.24);
+      background:
+        radial-gradient(circle at 35% 28%, rgba(255, 220, 150, 0.32), transparent 28%),
+        linear-gradient(145deg, rgba(255, 184, 0, 0.18), rgba(255, 184, 0, 0.04));
+    }
+
+    .brand-mark svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.2rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .hero {
+      padding: 1rem 0 5rem;
+      text-align: center;
+    }
+
+    .hero-copy {
+      max-width: 800px;
+      margin: 0 auto;
+      animation: rise 700ms ease both;
+    }
+
+    .eyebrow,
+    .section-kicker,
+    .shot-note {
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--gold-soft);
+      font-size: 0.78rem;
+    }
+
+    .eyebrow::before,
+    .eyebrow::after {
+      content: "";
+      width: 42px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 184, 0, 0.9), transparent);
+    }
+
+    h1 {
+      margin: 1rem 0 0.8rem;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(4rem, 11vw, 8rem);
+      line-height: 0.9;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .sub {
+      margin: 0 auto;
+      max-width: 32ch;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      margin-top: 1.8rem;
+    }
+
+    .button,
+    .ghost {
+      min-height: 50px;
+      padding: 0.85rem 1.25rem;
+      border-radius: 999px;
+      transition: transform 180ms ease, border-color 180ms ease;
+      font-size: 0.84rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .button {
+      color: #191202;
+      background: linear-gradient(135deg, #ffd67f, #ffb800);
+      box-shadow: 0 16px 36px rgba(255, 184, 0, 0.18);
+    }
+
+    .ghost {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .button:hover,
+    .ghost:hover,
+    .feature:hover,
+    .shot:hover {
+      transform: translateY(-2px);
+    }
+
+    .link-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 1.5rem;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      min-width: 132px;
+      min-height: 48px;
+      padding: 0.8rem 1.1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(9, 9, 9, 0.7);
+      color: #f7f1e4;
+      font-size: 0.96rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .social-link:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 184, 0, 0.22);
+      background: rgba(12, 12, 12, 0.9);
+    }
+
+    .social-link svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .hero-shot {
+      margin-top: 2.2rem;
+      padding: 0.8rem;
+      border-radius: 30px;
+      border: 1px solid var(--line-strong);
+      background:
+        linear-gradient(180deg, rgba(255, 184, 0, 0.08), transparent 18%),
+        var(--panel);
+      box-shadow: var(--shadow);
+      animation: rise 900ms ease both;
+      animation-delay: 120ms;
+    }
+
+    .hero-shot img,
+    .shot img {
+      width: 100%;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 184, 0, 0.12);
+    }
+
+    section {
+      padding: 0 0 5rem;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .section-kicker {
+      color: var(--gold-soft);
+      font-size: 0.76rem;
+    }
+
+    .section-title {
+      margin: 0.35rem 0 0;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 600;
+    }
+
+    .section-meta {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 28ch;
+      text-align: right;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .feature,
+    .shot {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(180deg, rgba(255, 184, 0, 0.04), transparent 20%),
+        var(--panel);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.2);
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .feature {
+      padding: 1.25rem;
+    }
+
+    .feature:hover,
+    .shot:hover {
+      border-color: var(--line-strong);
+    }
+
+    .feature strong {
+      display: block;
+      margin-bottom: 0.45rem;
+      color: #f5dfb5;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .feature p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 0.96rem;
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .shot {
+      padding: 0.8rem;
+      overflow: hidden;
+    }
+
+    .shot-copy {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 0.3rem 0.1rem;
+    }
+
+    .shot-copy h3 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f5dfb5;
+    }
+
+    .shot-note {
+      color: var(--muted);
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+
+    .footer {
+      padding: 0 0 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 960px) {
+      .feature-grid,
+      .showcase-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        flex-direction: column;
+        align-items: start;
+      }
+
+      .section-meta {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(calc(100% - 1rem), var(--width));
+      }
+
+      .nav {
+        padding-top: 1rem;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding-top: 0.4rem;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+      }
+
+      .button,
+      .ghost {
+        width: 100%;
+      }
+
+      h1 {
+        font-size: clamp(3.2rem, 18vw, 5.4rem);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="shell">
+      <nav class="nav" aria-label="Primary">
+        <a class="brand" href="#top">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 8L50 56H42.5L38.2 43.4H25.8L21.5 56H14L32 8ZM28 36.6H36L32 24.8L28 36.6Z" fill="#FFD47D"/>
+            </svg>
+          </span>
+          <span>Avarice Client</span>
+        </a>
+
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#showcase">Showcase</a>
+        </div>
+      </nav>
+    </div>
+
+    <header class="hero" id="top">
+      <div class="shell">
+        <div class="hero-copy">
+          <span class="eyebrow">Hypixel SkyBlock Client</span>
+          <h1>Avarice v2</h1>
+          <p class="sub">Ultimate New-Gen client with Modern 1.21.10 Architechture</p>
+
+          <div class="hero-actions">
+            <a class="button" href="#showcase">View Showcase</a>
+            <a class="ghost" href="#features">See Features</a>
+          </div>
+
+          <div class="link-row" aria-label="Social Links">
+            <a class="social-link" href="https://github.com/Abhijnan1234/AvariceClient">
+              <svg viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 .5C5.65.5.5 5.8.5 12.34c0 5.23 3.3 9.67 7.87 11.24.58.11.79-.26.79-.58 0-.28-.01-1.04-.02-2.04-3.2.71-3.88-1.58-3.88-1.58-.52-1.37-1.28-1.73-1.28-1.73-1.05-.74.08-.73.08-.73 1.16.08 1.77 1.23 1.77 1.23 1.03 1.82 2.7 1.29 3.36.99.1-.77.4-1.29.72-1.58-2.55-.3-5.23-1.31-5.23-5.86 0-1.3.45-2.36 1.19-3.2-.12-.3-.52-1.5.11-3.13 0 0 .97-.32 3.19 1.22a10.7 10.7 0 0 1 5.8 0c2.22-1.54 3.18-1.22 3.18-1.22.64 1.63.24 2.83.12 3.13.74.84 1.18 1.9 1.18 3.2 0 4.56-2.69 5.55-5.25 5.84.41.36.78 1.07.78 2.16 0 1.56-.01 2.81-.01 3.19 0 .32.21.7.8.58 4.56-1.58 7.86-6.01 7.86-11.24C23.5 5.8 18.35.5 12 .5Z"/>
+              </svg>
+              <span>GitHub</span>
+            </a>
+            <a class="social-link" href="https://discord.gg/Uku9E5Ws5G">
+              <svg viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20.32 4.37A17.38 17.38 0 0 0 16.08 3a11.8 11.8 0 0 0-.54 1.1 16.15 16.15 0 0 0-7.08 0A11.8 11.8 0 0 0 7.92 3a17.32 17.32 0 0 0-4.25 1.38C.98 8.4.26 12.31.62 16.17A17.6 17.6 0 0 0 5.84 18.8a12.7 12.7 0 0 0 1.12-1.83 11.15 11.15 0 0 1-1.76-.87c.15-.11.3-.22.44-.34 3.4 1.63 7.08 1.63 10.44 0 .15.12.29.23.44.34-.56.34-1.15.63-1.76.87.32.65.7 1.26 1.12 1.83a17.5 17.5 0 0 0 5.22-2.63c.42-4.47-.72-8.35-3.3-11.8ZM8.62 13.85c-1.02 0-1.86-.95-1.86-2.12s.82-2.13 1.86-2.13c1.04 0 1.87.96 1.86 2.13 0 1.17-.83 2.12-1.86 2.12Zm6.76 0c-1.02 0-1.86-.95-1.86-2.12s.82-2.13 1.86-2.13c1.04 0 1.87.96 1.86 2.13 0 1.17-.82 2.12-1.86 2.12Z"/>
+              </svg>
+              <span>Discord</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-shot">
+          <img src="Screenshot%202026-03-20%20202315.png" alt="Avarice title screen interface">
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="features">
+        <div class="shell">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">Features</div>
+              <h2 class="section-title">Premium features at Zero cost</h2>
+            </div>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature">
+              <strong>Fully Free</strong>
+              <p>Open source, active updates, and support.</p>
+            </article>
+
+            <article class="feature">
+              <strong>Extended Failsafes</strong>
+              <p>Rotation, teleport, GUI, bedrock, pause, movement.</p>
+            </article>
+
+            <article class="feature">
+              <strong>Simple Access</strong>
+              <p>Easy to setup with premium QoL scripts.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="showcase">
+        <div class="shell">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">Showcase</div>
+            </div>
+          </div>
+
+          <div class="showcase-grid">
+            <article class="shot">
+              <img src="Screenshot%202026-03-20%20202315.png" alt="Avarice home screen showcase">
+              <div class="shot-copy">
+                <h3>Stunning Interface</h3>
+                <span class="shot-note">Home Screen</span>
+              </div>
+            </article>
+
+            <article class="shot">
+              <img src="Screenshot%202026-03-20%20202501.png" alt="Avarice extended failsafes configuration">
+              <div class="shot-copy">
+                <h3>Extended Failsafes</h3>
+                <span class="shot-note">Config View</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer shell">
+      Avarice Client
+    </footer>
+  </div>
+</body>
+</html>

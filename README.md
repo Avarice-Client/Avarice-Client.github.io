@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://avarice-client.github.io/Screenshot%202026-03-20%20202315.png" alt="Avarice v2" width="100%" />
+<img src="https://avarice-client.github.io/docs/Screenshot%202026-03-20%20202315.png" alt="Avarice v2" width="100%" />
 
 # AVARICE v2
 
@@ -62,7 +62,7 @@ Avarice monitors your session with a multi-layered protection system that automa
 
 | Home Screen | Failsafe Config |
 |---|---|
-| <img src="https://avarice-client.github.io/Screenshot%202026-03-20%20202315.png" width="420" /> | <img src="https://avarice-client.github.io/Screenshot%202026-03-20%20202501.png" width="420" /> |
+| <img src="https://avarice-client.github.io/docs/Screenshot%202026-03-20%20202315.png" width="420" /> | <img src="https://avarice-client.github.io/docs/Screenshot%202026-03-20%20202501.png" width="420" /> |
 
 </div>
 
